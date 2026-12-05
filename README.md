@@ -217,6 +217,40 @@ lib32-giflib lib32-gnutls    # Wine dependencies
 yay -S lutris
 ```
 
+### 5a. VR — Meta Quest 3 (wireless PCVR)
+
+Uses **WiVRn** (Monado-based OpenXR streaming runtime) plus **xrizer** (OpenVR→OpenXR
+shim) so Steam VR games run without SteamVR. This replaced the earlier ALVR + SteamVR
+setup; ALVR's Linux support has stagnated (`just vr-alvr-legacy` keeps it as a fallback).
+
+```bash
+just vr                # wivrn-server/dashboard, lib32 libs, xrizer, avahi, ufw ports, Nvidia P-state fix
+# log out and back in
+just vr-launch         # start the WiVRn dashboard/server
+just vr-steam-options  # per-game Steam launch options
+just vr-status         # check everything
+```
+
+On the headset: install **WiVRn** from the Meta Store (version must match `wivrn-server`),
+join the same network as the PC (5/6 GHz Wi-Fi; PC on ethernet), open WiVRn and pick this PC.
+
+Steam launch options for each VR game:
+
+```
+PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES=1 %command%
+```
+
+Notes:
+- Windows VR games need Proton 9+.
+- Audio: WiVRn adds a `WiVRn` output while the headset is connected. Run `just vr-audio`
+  once to make it the default; WirePlumber remembers it and falls back to the PC speakers
+  when the headset disconnects (`just vr-audio-pc` switches back manually).
+- Firewall: 9757 tcp+udp (WiVRn) and 5353/udp (mDNS discovery).
+- Nvidia: NVENC otherwise holds the GPU at P2; `just vr-nvidia-pstate` writes
+  `~/.nv/nvidia-application-profiles-rc` to fix it. WiVRn is less tuned for Nvidia than AMD,
+  so keep render resolution near default if motion feels laggy.
+- Sideloading / Synth Riders songs over USB: `just quest-setup`, `just quest-status`.
+
 ### 6. Development Tools
 
 **Core tools:**

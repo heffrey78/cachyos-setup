@@ -535,7 +535,7 @@ configure_quest_udev() {
         print_success "Quest udev rules already exist"
     else
         echo "Creating Quest-specific udev rules..."
-        echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="2833", ATTR{idProduct}=="0186", MODE="0666", GROUP="adbusers", SYMLINK+="quest%n"' | sudo tee /etc/udev/rules.d/51-quest.rules > /dev/null
+        echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="2833", MODE="0666", GROUP="adbusers", SYMLINK+="quest%n"' | sudo tee /etc/udev/rules.d/51-quest.rules > /dev/null
         sudo udevadm control --reload-rules
         sudo udevadm trigger
         print_success "Udev rules configured"
@@ -563,8 +563,8 @@ install_quest_setup() {
 check_quest_status() {
     print_header "Quest 3 Connection Status"
     echo ""
-    echo "USB Devices (Quest should show as ID 2833:0186):"
-    lsusb | grep -i "2833:0186\|Oculus" || echo "  ⚠ No Quest detected via USB"
+    echo "USB Devices (Quest shows as vendor 2833, Meta/Oculus):"
+    lsusb | grep -i "2833:\|Oculus\|Meta" || echo "  ⚠ No Quest detected via USB"
     echo ""
     echo "ADB Devices:"
     adb devices
